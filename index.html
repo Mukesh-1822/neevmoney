@@ -143,6 +143,21 @@
       text-align: center;
     }
     footer strong { color: #d1d5db; }
+   .share-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #25d366;
+  border-radius: 8px;
+  background: rgba(37, 211, 102, 0.14);
+  color: #dcfce7;
+  font-weight: 600;
+  cursor: pointer;
+}
+.share-btn:hover {
+  background: rgba(37, 211, 102, 0.24);
+}
+   
   </style>
 </head>
 <body>
@@ -186,6 +201,8 @@
       </div>
       <button class="calc-btn" onclick="calcSip()">हिसाब देखें</button>
       <div class="result-box" id="sipOut"></div>
+      <button type="button" class="share-btn" onclick="shareResultToWhatsApp('sipOut', 'SIP Step-Up कैलकुलेटर')">WhatsApp पर शेयर करें</button>
+      
     </div>
 
     <div id="loanTab" class="card">
@@ -210,6 +227,8 @@
       </div>
       <button class="calc-btn" onclick="calcLoan()">ब्याज बचत देखें</button>
       <div class="result-box" id="loanOut"></div>
+      <button type="button" class="share-btn" onclick="shareResultToWhatsApp('loanOut', 'Loan Prepay कैलकुलेटर')">WhatsApp पर शेयर करें</button>
+      
     </div>
 
     <div id="emiTab" class="card">
@@ -228,19 +247,25 @@
           <input id="emiYears" type="number" value="5" />
         </div>
       </div>
+        
       <button class="calc-btn" onclick="calcEmi()">EMI देखें</button>
       <div class="result-box" id="emiOut"></div>
     </div> 
+    <button type="button" class="share-btn" onclick="shareResultToWhatsApp('emiOut', 'EMI कैलकुलेटर')">WhatsApp पर शेयर करें</button>
+    
     <div id="lumpsumTab" class="card">
   <h2>Lumpsum + महंगाई कैलकुलेटर</h2>
   <div class="grid">
     <div><label>एकमुश्त राशि (₹)</label><input id="lsAmt" type="number" value="500000" /></div>
     <div><label>रिटर्न (% सालाना)</label><input id="lsRate" type="number" value="12" step="0.1" /></div>
     <div><label>समय (साल)</label><input id="lsYears" type="number" value="10" /></div>
+    
     <div><label>महंगाई (% सालाना)</label><input id="lsInf" type="number" value="6" step="0.1" /></div>
   </div>
   <button class="calc-btn" onclick="calcLumpsumInflation()">हिसाब देखें</button>
   <div class="result-box" id="lsOut"></div>
+      <button type="button" class="share-btn" onclick="shareResultToWhatsApp('lsOut', 'Lumpsum + महंगाई')">WhatsApp पर शेयर करें</button>
+    
     </div> 
         <div id="ppfTab" class="card">
       <h2>PPF कैलकुलेटर</h2>
@@ -254,12 +279,15 @@
           <input id="ppfRate" type="number" value="7.1" step="0.1" />
         </div>
         <div>
+          
           <label>समय (साल, कम से कम 15)</label>
           <input id="ppfYears" type="number" value="15" min="15" max="50" />
         </div>
       </div>
       <button class="calc-btn" onclick="calcPpf()">हिसाब देखें</button>
       <div class="result-box" id="ppfOut"></div>
+          <button type="button" class="share-btn" onclick="shareResultToWhatsApp('ppfOut', 'PPF कैलकुलेटर')">WhatsApp पर शेयर करें</button>
+          
         </div>
     
 
@@ -280,6 +308,25 @@
       document.getElementById(tabId).classList.add("active");
       btn.classList.add("active");
     }
+    function shareResultToWhatsApp(boxId, title) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+
+  const text = box.innerText.trim();
+  if (!text) {
+    alert("पहले 'हिसाब देखें' दबाएँ।");
+    return;
+  }
+
+  const msg =
+    `*NeevMoney — ${title}*\n` +
+    `${text}\n\n` +
+    `खुद हिसाब देखें: ${window.location.href}`;
+
+  const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+    }
+    
 
     function calcSip() {
       let sip = +document.getElementById("sipAmt").value || 0;
