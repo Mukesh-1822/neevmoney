@@ -157,6 +157,67 @@
 .share-btn:hover {
   background: rgba(37, 211, 102, 0.24);
 }
+   .card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)), var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+
+.result-box {
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.action-row .share-btn,
+.mini-btn {
+  flex: 1 1 140px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mini-btn.reset-btn {
+  background: transparent;
+  color: var(--muted);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%) translateY(16px);
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s ease;
+  z-index: 999;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+   
    
   </style>
 </head>
@@ -453,5 +514,74 @@ function calcLumpsumInflation() {
     
     
   </script> 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__neevToastTimer);
+    window.__neevToastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function getBoxText(shareBtn) {
+    const onclickAttr = shareBtn.getAttribute("onclick") || "";
+    const match = onclickAttr.match(/shareResultToWhatsApp\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/);
+    if (!match) return "";
+    const box = document.getElementById(match[1]);
+    const title = match[2];
+    if (!box) return title;
+    const lines = Array.from(box.querySelectorAll(".stat-row, .row, div"))
+      .map((d) => d.innerText.trim())
+      .filter((t, i, arr) => t && arr.indexOf(t) === i);
+    return `${title}\n${lines.join("\n")}`.trim();
+  }
+
+  document.querySelectorAll(".card").forEach((card) => {
+    const shareBtn = card.querySelector(".share-btn");
+    if (!shareBtn || card.querySelector(".action-row")) return;
+
+    const row = document.createElement("div");
+    row.className = "action-row";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "mini-btn";
+    copyBtn.textContent = "कॉपी करें";
+    copyBtn.addEventListener("click", async () => {
+      const text = getBoxText(shareBtn);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("रिजल्ट कॉपी हो गया");
+      } catch {
+        showToast("कॉपी नहीं हो सका");
+      }
+    });
+
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "mini-btn reset-btn";
+    resetBtn.textContent = "रीसेट";
+    resetBtn.addEventListener("click", () => {
+      card.querySelectorAll("input[type='number']").forEach((inp) => {
+        const def = inp.getAttribute("value");
+        if (def !== null) inp.value = def;
+      });
+      const calcBtn = card.querySelector(".calc-btn");
+      if (calcBtn) calcBtn.click();
+      showToast("डिफ़ॉल्ट वैल्यू सेट हो गई");
+    });
+
+    shareBtn.parentNode.insertBefore(row, shareBtn);
+    row.appendChild(shareBtn);
+    row.appendChild(copyBtn);
+    row.appendChild(resetBtn);
+  });
+})();
+</script>
+  
 </body>
 </html>
