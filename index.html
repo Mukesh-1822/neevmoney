@@ -588,6 +588,47 @@ function calcLumpsumInflation() {
         card.querySelectorAll(".share-btn").forEach((btn, idx) => {
       if (idx > 0) btn.remove();
     });
+    function renderSipChartFromDom() {
+  const canvas = document.getElementById("sipChart");
+  const out = document.getElementById("sipOut");
+  if (!canvas || !out || typeof Chart === "undefined") return;
+
+  const nums = [...out.textContent.matchAll(/₹\s*([\d,]+)/g)].map(m =>
+    Number(m[1].replace(/,/g, ""))
+  );
+  if (nums.length < 2) return;
+
+  const invested = nums[0];
+  const gain = nums[1];
+
+  if (window.sipChartInstance) {
+    window.sipChartInstance.destroy();
+  }
+  window.sipChartInstance = new Chart(canvas, {
+    type: "doughnut",
+    data: {
+      labels: ["कुल निवेश (Invested)", "अनुमानित लाभ (Gain)"],
+      datasets: [{
+        data: [invested, gain],
+        backgroundColor: ["#3b82f6", "#10b981"],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: "#e2e8f0" } }
+      }
+    }
+  });
+}
+
+const sipCalcBtn = document.querySelector("#sipTab .calc-btn");
+if (sipCalcBtn) {
+  sipCalcBtn.addEventListener("click", () => setTimeout(renderSipChartFromDom, 50));
+}
+setTimeout(renderSipChartFromDom, 200);
     
   });
 })();
