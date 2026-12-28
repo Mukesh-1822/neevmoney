@@ -696,6 +696,27 @@ function renderDoughnutFromDom(canvasId, outId, key, labels, colors) {
   const first = nums[0];
   const second = nums[1];
 
+    const totalVal = first + second;
+  const centerTextPlugin = {
+    id: "neevCenterText",
+    afterDraw(chart) {
+      const { ctx, chartArea } = chart;
+      if (!chartArea) return;
+      const cx = (chartArea.left + chartArea.right) / 2;
+      const cy = (chartArea.top + chartArea.bottom) / 2;
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.fillText("कुल / Total", cx, cy - 10);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 13px system-ui, sans-serif";
+      ctx.fillText("₹" + Math.round(totalVal).toLocaleString("en-IN"), cx, cy + 9);
+      ctx.restore();
+    }
+  };
+  
   window.__neevCharts = window.__neevCharts || {};
   if (window.__neevCharts[key]) {
     window.__neevCharts[key].destroy();
@@ -714,9 +735,22 @@ function renderDoughnutFromDom(canvasId, outId, key, labels, colors) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { labels: { color: "#e2e8f0" } }
+              legend: { labels: { color: "#e2e8f0" } },
+        
+                tooltip: {
+          callbacks: {
+            label(ctx) {
+              const val = Number(ctx.raw || 0);
+              const pct = totalVal ? ((val / totalVal) * 100).toFixed(1) : "0.0";
+              return ` ${ctx.label}: ₹${Math.round(val).toLocaleString("en-IN")} (${pct}%)`;
+            }
+          }
+      }
+      
       }
     }
+    plugins: [centerTextPlugin],
+    
   });
 }
 
