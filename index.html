@@ -640,7 +640,8 @@ const sipCalcBtn = document.querySelector("#sipTab .calc-btn");
 if (sipCalcBtn) {
   sipCalcBtn.addEventListener("click", () => setTimeout(renderSipChartFromDom, 50));
 }
-setTimeout(renderSipChartFromDom, 200);
+try { setTimeout(renderSipChartFromDom, 200); } catch (e) {}
+    
   function renderLoanChartFromDom() {
   const canvas = document.getElementById("loanChart");
   const out = document.getElementById("loanOut");
@@ -682,7 +683,8 @@ const loanCalcBtn = document.querySelector("#loanTab .calc-btn");
 if (loanCalcBtn) {
   loanCalcBtn.addEventListener("click", () => setTimeout(renderLoanChartFromDom, 50));
 }
-setTimeout(renderLoanChartFromDom, 250);
+try { setTimeout(renderLoanChartFromDom, 250); } catch (e) {}
+    
 function renderDoughnutFromDom(canvasId, outId, key, labels, colors) {
   const canvas = document.getElementById(canvasId);
   const out = document.getElementById(outId);
