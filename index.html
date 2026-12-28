@@ -762,7 +762,7 @@ renderDoughnutFromDom("emiChart", "emiOut", "emi", ["कुल ब्याज (
   renderDoughnutFromDom("ppfChart", "ppfOut", "ppf", ["कुल जमा (Deposited)", "अनुमानित ब्याज (Interest)"], ["#3b82f6", "#10b981"]);
 }
 
-["#emiTab", "#lumpsumTab", "#ppfTab"].forEach(sel => {
+   
   const btn = document.querySelector(`${sel} .calc-btn`);
   if (btn) btn.addEventListener("click", () => setTimeout(renderAllRemainingCharts, 60));
 });
