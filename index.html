@@ -631,6 +631,48 @@ if (sipCalcBtn) {
   sipCalcBtn.addEventListener("click", () => setTimeout(renderSipChartFromDom, 50));
 }
 setTimeout(renderSipChartFromDom, 200);
+  function renderLoanChartFromDom() {
+  const canvas = document.getElementById("loanChart");
+  const out = document.getElementById("loanOut");
+  if (!canvas || !out || typeof Chart === "undefined") return;
+
+  const nums = [...out.textContent.matchAll(/₹\s*([\d,]+)/g)].map(m =>
+    Number(m[1].replace(/,/g, ""))
+  );
+  if (nums.length < 3) return;
+
+  const totalInterest = nums[1];
+  const savedInterest = nums[2];
+  const remainingInterest = Math.max(totalInterest - savedInterest, 0);
+
+  if (window.loanChartInstance) {
+    window.loanChartInstance.destroy();
+  }
+  window.loanChartInstance = new Chart(canvas, {
+    type: "doughnut",
+    data: {
+      labels: ["कुल ब्याज बचत (Saved)", "बाकी अनुमानित ब्याज"],
+      datasets: [{
+        data: [savedInterest, remainingInterest],
+        backgroundColor: ["#10b981", "#3b82f6"],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: "#e2e8f0" } }
+      }
+    }
+  });
+}
+
+const loanCalcBtn = document.querySelector("#loanTab .calc-btn");
+if (loanCalcBtn) {
+  loanCalcBtn.addEventListener("click", () => setTimeout(renderLoanChartFromDom, 50));
+}
+setTimeout(renderLoanChartFromDom, 250);
     
   });
 })();
