@@ -568,26 +568,54 @@
       });
     }
 
-    function shareGoal() {
-      const t = document.getElementById("goalTargetLbl").textContent;
-      const y = document.getElementById("goalYearsLbl").textContent;
-      const r = document.getElementById("goalRateLbl").textContent;
+        function shareGoal() {
+      const target = document.getElementById("goalTarget").value;
+      const years = document.getElementById("goalYears").value;
+      const rate = document.getElementById("goalRate").value;
       const sip = document.querySelector("#goalStats .num").textContent;
-      const msg = `NeevMoney Goal SIP प्लान:\nलक्ष्य: ${t}\nसमय: ${y}\nअनुमानित रिटर्न: ${r}\nजरूरी मासिक SIP: ${sip}`;
+      const url = `${location.origin}${location.pathname}?tab=goalTab&target=${target}&years=${years}&rate=${rate}`;
+      const msg = `NeevMoney Goal SIP प्लान:\nलक्ष्य: ${fmt(target)}\nसमय: ${years} साल\nअनुमानित रिटर्न: ${rate}%\nजरूरी मासिक SIP: ${sip}\n\nअपना प्लान यहाँ देखें:\n${url}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+        }
+    
+    function shareSwp() {
+      const corpus = document.getElementById("swpCorpus").value;
+      const draw = document.getElementById("swpDraw").value;
+      const rate = document.getElementById("swpRate").value;
+      const years = document.getElementById("swpYears").value;
+      const left = document.querySelectorAll("#swpStats .num")[1].textContent;
+      const url = `${location.origin}${location.pathname}?tab=swpTab&corpus=${corpus}&draw=${draw}&rate=${rate}&years=${years}`;
+      const msg = `NeevMoney SWP प्लान:\nफंड: ${fmt(corpus)}\nमासिक निकासी: ${fmt(draw)}\nरिटर्न: ${rate}%\nअवधि: ${years} साल\nअंत में बचा फंड: ${left}\n\nअपना प्लान यहाँ देखें:\n${url}`;
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     }
+    
+    }
+    function loadFromUrl() {
+      const p = new URLSearchParams(window.location.search);
+      const tab = p.get("tab");
 
-    function shareSwp() {
-      const c = document.getElementById("swpCorpusLbl").textContent;
-      const d = document.getElementById("swpDrawLbl").textContent;
-      const y = document.getElementById("swpYearsLbl").textContent;
-      const left = document.querySelectorAll("#swpStats .num")[1].textContent;
-      const msg = `NeevMoney SWP प्लान:\nफंड: ${c}\nमासिक निकासी: ${d}\nअवधि: ${y}\nअंत में बचा फंड: ${left}`;
-      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+      if (tab === "swpTab") {
+        if (p.get("corpus")) document.getElementById("swpCorpus").value = p.get("corpus");
+        if (p.get("draw")) document.getElementById("swpDraw").value = p.get("draw");
+        if (p.get("rate")) document.getElementById("swpRate").value = p.get("rate");
+        if (p.get("years")) document.getElementById("swpYears").value = p.get("years");
+        openTab("swpTab", document.querySelectorAll(".tab-btn")[1]);
+      } else if (tab === "compareTab") {
+        if (p.get("amt")) document.getElementById("cmpAmt").value = p.get("amt");
+        if (p.get("years")) document.getElementById("cmpYears").value = p.get("years");
+        openTab("compareTab", document.querySelectorAll(".tab-btn")[2]);
+      } else {
+        if (p.get("target")) document.getElementById("goalTarget").value = p.get("target");
+        if (p.get("years")) document.getElementById("goalYears").value = p.get("years");
+        if (p.get("rate")) document.getElementById("goalRate").value = p.get("rate");
+        calcGoal();
+      }
     }
 
     renderFunds("all");
-    calcGoal();
+    loadFromUrl();
+    
+    
   </script>
 </body>
 </html>
