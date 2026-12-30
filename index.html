@@ -3,781 +3,499 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NeevMoney — सही हिसाब, मजबूत नींव | Financial Calculators</title>
-  <meta name="description" content="भारत के लिए सरल और तेज़ फ़ाइनेंस कैलकुलेटर: SIP Step-Up, Home Loan Prepayment, और EMI कैलकुलेटर।" />
- <style> :root {
-      --bg: #0b1120;
+  <title>NeevMoney — स्मार्ट फाइनेंशियल कैलकुलेटर्स</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
       --card: #111827;
+      --card-2: #0f172a;
       --border: #1f2937;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --accent: #10b981;
-      --accent-dark: #059669;
-      --blue: #3b82f6;
+      --accent-2: #3b82f6;
+      --warn: #f59e0b;
     }
+
     * { box-sizing: border-box; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
       margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
     }
-    .container { max-width: 720px; margin: auto; padding: 20px 16px; }
-    header { text-align: center; padding: 20px 0 16px; }
-    .brand { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin: 0; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 14px 48px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
     .brand span { color: var(--accent); }
-    .tagline { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+
+    .tagline {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
 
     .tabs {
       display: flex;
       gap: 8px;
-      background: var(--card);
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
       overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
     }
+
     .tab-btn {
-      flex: 1;
-      padding: 10px 12px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
+      flex: 0 0 auto;
+      background: var(--card);
       color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 13px;
       font-weight: 600;
-      font-size: 14px;
       cursor: pointer;
-      white-space: nowrap;
-      transition: 0.2s;
     }
-    .tab-btn.active { background: var(--accent); color: #052e16; }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+    }
 
     .card {
+      display: none;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
-      display: none;
+      padding: 18px;
     }
+
     .card.active { display: block; }
-    h2 { margin: 0 0 14px; font-size: 20px; }
 
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 19px;
+    }
 
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
     input {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid #374151;
-      background: var(--bg);
-      color: #fff;
+      border: 1px solid #334155;
+      background: var(--card-2);
+      color: var(--text);
       font-size: 15px;
     }
-    input:focus { outline: none; border-color: var(--accent); }
 
     .calc-btn {
       width: 100%;
-      margin-top: 16px;
+      margin-top: 14px;
       padding: 12px;
-      border: none;
+      border: 0;
       border-radius: 10px;
       background: var(--accent);
       color: #052e16;
-      font-weight: 700;
       font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .calc-btn:hover { background: var(--accent-dark); color: #fff; }
 
     .result-box {
-      margin-top: 18px;
-      padding: 16px;
-      background: var(--bg);
+      margin-top: 14px;
+      background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
+      padding: 14px;
     }
-    .stat-row {
+
+    .row {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 8px;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
       font-size: 14px;
     }
-    .stat-row.total {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--accent);
+
+    .row:last-child { border-bottom: 0; }
+    .row strong { color: var(--accent); }
+
+    .chart-wrap {
+      position: relative;
+      height: 240px;
+      margin-top: 14px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
     }
 
-    .bar-wrap {
-      display: flex;
-      height: 10px;
-      border-radius: 6px;
-      overflow: hidden;
-      background: #1f2937;
+    .share-btn {
+      width: 100%;
       margin-top: 12px;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid #15803d;
+      background: rgba(22, 163, 74, 0.16);
+      color: #86efac;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .bar-a { background: var(--blue); height: 100%; }
-    .bar-b { background: var(--accent); height: 100%; }
-    .legend {
-      display: flex;
-      gap: 16px;
+
+    .err-note {
+      margin-top: 8px;
+      color: #fca5a5;
       font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
     }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 
     footer {
-      margin-top: 28px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
+      margin-top: 22px;
       text-align: center;
+      color: var(--muted);
+      font-size: 12px;
     }
-    footer strong { color: #d1d5db; }
-   .share-btn {
-  margin-top: 10px;
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid #25d366;
-  border-radius: 8px;
-  background: rgba(37, 211, 102, 0.14);
-  color: #dcfce7;
-  font-weight: 600;
-  cursor: pointer;
-}
-.share-btn:hover {
-  background: rgba(37, 211, 102, 0.24);
-}
-   .card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)), var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-}
-
-.result-box {
-  border-radius: 14px;
-  padding: 16px;
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  background: rgba(16, 185, 129, 0.06);
-}
-
-.action-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.action-row .share-btn,
-.mini-btn {
-  flex: 1 1 140px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text);
-  font-weight: 600;
-  cursor: pointer;
-}
-.card > .share-btn {
-  display: none;
-}
-   
-.mini-btn.reset-btn {
-  background: transparent;
-  color: var(--muted);
-}
-
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%) translateY(16px);
-  background: #0f172a;
-  color: #e2e8f0;
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  padding: 10px 16px;
-  border-radius: 999px;
-  font-size: 13px;
-  opacity: 0;
-  pointer-events: none;
-  transition: 0.2s ease;
-  z-index: 999;
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-   
-   
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  
-  
-  
 </head>
 <body>
   <div class="container">
     <header>
       <h1 class="brand">Neev<span>Money</span></h1>
-      <p class="tagline">सही हिसाब, मजबूत नींव — स्मार्ट फ़ाइनेंस कैलकुलेटर</p>
+      <p class="tagline">सही हिसाब, मज़बूत नींव — स्मार्ट फाइनेंशियल कैलकुलेटर्स</p>
     </header>
 
     <div class="tabs">
       <button class="tab-btn active" onclick="openTab('sipTab', this)">SIP Step-Up</button>
       <button class="tab-btn" onclick="openTab('loanTab', this)">Loan Prepay</button>
       <button class="tab-btn" onclick="openTab('emiTab', this)">EMI कैलकुलेटर</button>
-
-        <button class="tab-btn" onclick="openTab('lumpsumTab', this)">Lumpsum + महंगाई</button>
-    <button class="tab-btn" onclick="openTab('ppfTab', this)">PPF कैलकुलेटर</button>
+      <button class="tab-btn" onclick="openTab('lumpsumTab', this)">Lumpsum + महंगाई</button>
+      <button class="tab-btn" onclick="openTab('ppfTab', this)">PPF कैलकुलेटर</button>
     </div>
-    
-  
-    
 
-    <div id="sipTab" class="card active">
+    <!-- SIP Step-Up -->
+    <section id="sipTab" class="card active">
       <h2>SIP Step-Up कैलकुलेटर</h2>
       <div class="grid">
-        <div>
-          <label>मासिक SIP (₹)</label>
-          <input id="sipAmt" type="number" value="5000" />
-        </div>
-        <div>
-          <label>सालाना बढ़ोतरी / Step-Up (%)</label>
-          <input id="sipStep" type="number" value="10" />
-        </div>
-        <div>
-          <label>अनुमानित रिटर्न (% सालाना)</label>
-          <input id="sipRate" type="number" value="12" step="0.1" />
-        </div>
-        <div>
-          <label>समय (साल)</label>
-          <input id="sipYears" type="number" value="10" />
-        </div>
+        <div><label>मासिक SIP (₹)</label><input id="sipAmt" type="number" value="5000" /></div>
+        <div><label>सालाना बढ़ोतरी / Step-Up (%)</label><input id="sipStep" type="number" value="10" step="0.5" /></div>
+        <div><label>अनुमानित रिटर्न (% सालाना)</label><input id="sipRate" type="number" value="12" step="0.1" /></div>
+        <div><label>समय (साल)</label><input id="sipYears" type="number" value="10" /></div>
       </div>
       <button class="calc-btn" onclick="calcSip()">हिसाब देखें</button>
-      <div class="result-box" id="sipOut"></div> <canvas id="sipChart" style="max-height:240px;margin-top:14px;"></canvas>
-      
-      <button type="button" class="share-btn" onclick="shareResultToWhatsApp('sipOut', 'SIP Step-Up कैलकुलेटर')">WhatsApp पर शेयर करें</button>
-      
-    </div>
+      <div id="sipOut" class="result-box"></div>
+      <button type="button" class="share-btn" onclick="shareResult('sipOut', 'SIP Step-Up')">WhatsApp पर शेयर करें</button>
+    </section>
 
-    <div id="loanTab" class="card">
-      <h2>Home Loan Prepayment बचत</h2>
+    <!-- Loan Prepay -->
+    <section id="loanTab" class="card">
+      <h2>Home Loan Prepayment</h2>
       <div class="grid">
-        <div>
-          <label>लोन राशि (₹)</label>
-          <input id="hlAmt" type="number" value="2500000" />
-        </div>
-        <div>
-          <label>ब्याज दर (% सालाना)</label>
-          <input id="hlRate" type="number" value="8.5" step="0.1" />
-        </div>
-        <div>
-          <label>बाक़ी समय (साल)</label>
-          <input id="hlYears" type="number" value="15" />
-        </div>
-        <div>
-          <label>अतिरिक्त सालाना प्रीपेमेंट (₹)</label>
-          <input id="hlPrepay" type="number" value="100000" />
-        </div>
+        <div><label>लोन राशि (₹)</label><input id="hlAmt" type="number" value="2500000" /></div>
+        <div><label>ब्याज दर (% सालाना)</label><input id="hlRate" type="number" value="8.5" step="0.1" /></div>
+        <div><label>बाकी समय (साल)</label><input id="hlYears" type="number" value="15" /></div>
+        <div><label>अतिरिक्त सालाना प्रीपेमेंट (₹)</label><input id="hlPrepay" type="number" value="100000" /></div>
       </div>
-      <button class="calc-btn" onclick="calcLoan()">ब्याज बचत देखें</button>
-      <div class="result-box" id="loanOut"></div>
-      <canvas id="loanChart" style="max-height:240px;margin-top:14px;"></canvas>
-      
-      <button type="button" class="share-btn" onclick="shareResultToWhatsApp('loanOut', 'Loan Prepay कैलकुलेटर')">WhatsApp पर शेयर करें</button>
-      
-    </div>
+      <button class="calc-btn" onclick="calcLoan()">बचत पता करें</button>
+      <div id="loanOut" class="result-box"></div>
+      <button type="button" class="share-btn" onclick="shareResult('loanOut', 'Loan Prepay')">WhatsApp पर शेयर करें</button>
+    </section>
 
-    <div id="emiTab" class="card">
+    <!-- EMI -->
+    <section id="emiTab" class="card">
       <h2>लोन EMI कैलकुलेटर</h2>
       <div class="grid">
-        <div>
-          <label>लोन राशि (₹)</label>
-          <input id="emiAmt" type="number" value="500000" />
-        </div>
-        <div>
-          <label>ब्याज दर (% सालाना)</label>
-          <input id="emiRate" type="number" value="10.5" step="0.1" />
-        </div>
-        <div>
-          <label>समय (साल)</label>
-          <input id="emiYears" type="number" value="5" />
-        </div>
+        <div><label>लोन राशि (₹)</label><input id="emiAmt" type="number" value="500000" /></div>
+        <div><label>ब्याज दर (% सालाना)</label><input id="emiRate" type="number" value="10.5" step="0.1" /></div>
+        <div><label>समय (साल)</label><input id="emiYears" type="number" value="5" /></div>
       </div>
-        
       <button class="calc-btn" onclick="calcEmi()">EMI देखें</button>
-      <div class="result-box" id="emiOut"></div>
-      <canvas id="emiChart" style="max-height:240px;margin-top:14px;"></canvas>
-    
-    </div> 
-    <button type="button" class="share-btn" onclick="shareResultToWhatsApp('emiOut', 'EMI कैलकुलेटर')">WhatsApp पर शेयर करें</button>
-    
-    <div id="lumpsumTab" class="card">
-  <h2>Lumpsum + महंगाई कैलकुलेटर</h2>
-  <div class="grid">
-    <div><label>एकमुश्त राशि (₹)</label><input id="lsAmt" type="number" value="500000" /></div>
-    <div><label>रिटर्न (% सालाना)</label><input id="lsRate" type="number" value="12" step="0.1" /></div>
-    <div><label>समय (साल)</label><input id="lsYears" type="number" value="10" /></div>
-    
-    <div><label>महंगाई (% सालाना)</label><input id="lsInf" type="number" value="6" step="0.1" /></div>
-    
-  </div>
-      
-  <div class="result-box" id="lsOut"></div>
-      
-    <canvas id="lsChart" style="max-height:240px;margin-top:14px;"></canvas>
-  <button class="calc-btn" onclick="calcLumpsumInflation()">हिसाब देखें</button>
-      <button type="button" class="share-btn" onclick="shareResultToWhatsApp('lsOut', 'Lumpsum + महंगाई')">WhatsApp पर शेयर करें</button>
-    
-    </div> 
-        <div id="ppfTab" class="card">
+      <div id="emiOut" class="result-box"></div>
+      <div class="chart-wrap"><canvas id="emiChart"></canvas></div>
+      <button type="button" class="share-btn" onclick="shareResult('emiOut', 'EMI कैलकुलेटर')">WhatsApp पर शेयर करें</button>
+    </section>
+
+    <!-- Lumpsum -->
+    <section id="lumpsumTab" class="card">
+      <h2>Lumpsum + महंगाई कैलकुलेटर</h2>
+      <div class="grid">
+        <div><label>एकमुश्त राशि (₹)</label><input id="lsAmt" type="number" value="500000" /></div>
+        <div><label>रिटर्न (% सालाना)</label><input id="lsRate" type="number" value="12" step="0.1" /></div>
+        <div><label>समय (साल)</label><input id="lsYears" type="number" value="10" /></div>
+        <div><label>महंगाई (% सालाना)</label><input id="lsInf" type="number" value="6" step="0.1" /></div>
+      </div>
+      <button class="calc-btn" onclick="calcLumpsum()">हिसाब देखें</button>
+      <div id="lsOut" class="result-box"></div>
+      <div class="chart-wrap"><canvas id="lsChart"></canvas></div>
+      <button type="button" class="share-btn" onclick="shareResult('lsOut', 'Lumpsum + महंगाई')">WhatsApp पर शेयर करें</button>
+    </section>
+
+    <!-- PPF -->
+    <section id="ppfTab" class="card">
       <h2>PPF कैलकुलेटर</h2>
       <div class="grid">
-        <div>
-          <label>सालाना जमा (₹)</label>
-          <input id="ppfAmt" type="number" value="150000" min="500" max="150000" />
-        </div>
-        <div>
-          <label>ब्याज दर (% सालाना)</label>
-          <input id="ppfRate" type="number" value="7.1" step="0.1" />
-        </div>
-        <div>
-          
-          <label>समय (साल, कम से कम 15)</label>
-          
-        </div>
-        
-        
+        <div><label>सालाना जमा (₹)</label><input id="ppfAmt" type="number" value="150000" min="500" max="150000" /></div>
+        <div><label>ब्याज दर (% सालाना)</label><input id="ppfRate" type="number" value="7.1" step="0.1" /></div>
+        <div><label>समय (साल, कम से कम 15)</label><input id="ppfYears" type="number" value="15" min="15" max="50" /></div>
       </div>
-          <input id="ppfYears" type="number" value="15" min="15" max="50" />
       <button class="calc-btn" onclick="calcPpf()">हिसाब देखें</button>
-      <div class="result-box" id="ppfOut"></div>
-         <canvas id="ppfChart" style="max-height:240px;margin-top:14px;"></canvas> 
-          <button type="button" class="share-btn" onclick="shareResultToWhatsApp('ppfOut', 'PPF कैलकुलेटर')">WhatsApp पर शेयर करें</button>
-          
-        </div>
-    
+      <div id="ppfOut" class="result-box"></div>
+      <div class="chart-wrap"><canvas id="ppfChart"></canvas></div>
+      <button type="button" class="share-btn" onclick="shareResult('ppfOut', 'PPF कैलकुलेटर')">WhatsApp पर शेयर करें</button>
+    </section>
 
     <footer>
-      <p><strong>Disclaimer:</strong> NeevMoney केवल शैक्षणिक और वित्तीय योजना बनाने के उद्देश्य से है। यहाँ दी गई गणनाएँ अनुमानित हैं और यह SEBI-पंजीकृत निवेश सलाह नहीं है।</p>
-      <p>© 2026 NeevMoney • Built for India</p>
+      <p><strong>Disclaimer:</strong> NeevMoney केवल शैक्षणिक और वित्तीय योजना बनाने के उद्देश्य से है। यहाँ दी गई गणनाएँ अनुमानित हैं।</p>
+      <p>© 2026 NeevMoney — Built for India</p>
     </footer>
   </div>
 
   <script>
-    function fmt(n) {
-      return "₹" + Math.round(n).toLocaleString("en-IN");
+    const charts = {};
+
+    const fmt = (n) => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
+
+    const centerTextPlugin = {
+      id: "neevCenterText",
+      afterDraw(chart) {
+        const total = chart.$totalVal || 0;
+        if (!total || !chart.chartArea) return;
+        const { ctx, chartArea } = chart;
+        const cx = (chartArea.left + chartArea.right) / 2;
+        const cy = (chartArea.top + chartArea.bottom) / 2;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 11px system-ui, sans-serif";
+        ctx.fillText("कुल / Total", cx, cy - 10);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 13px system-ui, sans-serif";
+        ctx.fillText(fmt(total), cx, cy + 9);
+        ctx.restore();
+      }
+    };
+
+    function drawDoughnut(key, canvasId, firstVal, secondVal, labels, colors) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+
+      if (typeof Chart === "undefined") {
+        const errId = canvasId + "Err";
+        let errEl = document.getElementById(errId);
+        if (!errEl) {
+          errEl = document.createElement("div");
+          errEl.id = errId;
+          errEl.className = "err-note";
+          errEl.textContent = "Chart.js लोड नहीं हो सका। इंटरनेट/CDN चेक करें।";
+          canvas.parentElement.appendChild(errEl);
+        }
+        return;
+      }
+
+      if (charts[key]) charts[key].destroy();
+
+      const total = Math.max(0, firstVal) + Math.max(0, secondVal);
+      charts[key] = new Chart(canvas, {
+        type: "doughnut",
+        data: {
+          labels,
+          datasets: [{
+            data: [firstVal, secondVal],
+            backgroundColor: colors,
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "#e2e8f0" } },
+            tooltip: {
+              callbacks: {
+                label(ctx) {
+                  const val = Number(ctx.raw || 0);
+                  const pct = total ? ((val / total) * 100).toFixed(1) : "0.0";
+                  return `${ctx.label}: ${fmt(val)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        },
+        plugins: [centerTextPlugin]
+      });
+      charts[key].$totalVal = total;
+      charts[key].update();
     }
 
     function openTab(tabId, btn) {
-      document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".card").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((el) => el.classList.remove("active"));
       document.getElementById(tabId).classList.add("active");
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
+
+      if (tabId === "emiTab") calcEmi();
+      if (tabId === "lumpsumTab") calcLumpsum();
+      if (tabId === "ppfTab") calcPpf();
     }
-    function shareResultToWhatsApp(boxId, title) {
-  const box = document.getElementById(boxId);
-  if (!box) return;
 
-  const text = box.innerText.trim();
-  if (!text) {
-    alert("पहले 'हिसाब देखें' दबाएँ।");
-    return;
-  }
-
-  const msg =
-    `*NeevMoney — ${title}*\n` +
-    `${text}\n\n` +
-    `खुद हिसाब देखें: ${window.location.href}`;
-
-  const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
+    function renderRows(targetId, rows) {
+      document.getElementById(targetId).innerHTML = rows
+        .map(([k, v, hi]) => `<div class="row"><span>${k}</span><span class="${hi ? "val" : ""}">${hi ? `<strong>${v}</strong>` : v}</span></div>`)
+        .join("");
     }
-    
 
     function calcSip() {
-      let sip = +document.getElementById("sipAmt").value || 0;
+      const amt = +document.getElementById("sipAmt").value || 0;
       const step = (+document.getElementById("sipStep").value || 0) / 100;
-      const r = (+document.getElementById("sipRate").value || 0) / 100 / 12;
-      const years = +document.getElementById("sipYears").value || 1;
-      let total = 0, invested = 0;
+      const rate = (+document.getElementById("sipRate").value || 0) / 100;
+      const years = Math.max(1, +document.getElementById("sipYears").value || 1);
 
-      for (let y = 0; y < years; y++) {
+      let invested = 0, corpus = 0, monthly = amt;
+      for (let y = 1; y <= years; y++) {
         for (let m = 0; m < 12; m++) {
-          invested += sip;
-          total = (total + sip) * (1 + r);
+          invested += monthly;
+          corpus = (corpus + monthly) * (1 + rate / 12);
         }
-        sip *= (1 + step);
+        monthly *= (1 + step);
       }
-      const gain = Math.max(0, total - invested);
-      const invPct = total > 0 ? (invested / total) * 100 : 100;
-
-      document.getElementById("sipOut").innerHTML = `
-        <div class="stat-row"><span>कुल निवेश (Invested)</span><strong>${fmt(invested)}</strong></div>
-        <div class="stat-row"><span>अनुमानित लाभ (Gain)</span><strong>${fmt(gain)}</strong></div>
-        <div class="stat-row total"><span>कुल अनुमानित राशि</span><span>${fmt(total)}</span></div>
-        <div class="bar-wrap">
-          <div class="bar-a" style="width:${invPct}%"></div>
-          <div class="bar-b" style="width:${100 - invPct}%"></div>
-        </div>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--blue)"></i>निवेश</span>
-          <span><i class="dot" style="background:var(--accent)"></i>लाभ</span>
-        </div>
-      `;
+      renderRows("sipOut", [
+        ["कुल निवेश (Invested)", fmt(invested)],
+        ["अनुमानित लाभ (Gain)", fmt(corpus - invested)],
+        ["कुल राशि", fmt(corpus), true]
+      ]);
     }
 
     function calcLoan() {
-      const P = +document.getElementById("hlAmt").value || 0;
-      const r = (+document.getElementById("hlRate").value || 0) / 100 / 12;
-      const n = (+document.getElementById("hlYears").value || 1) * 12;
-      const prepay = +document.getElementById("hlPrepay").value || 0;
+      const p = +document.getElementById("hlAmt").value || 0;
+      const r = (+document.getElementById("hlRate").value || 0) / 1200;
+      const n = Math.max(1, (+document.getElementById("hlYears").value || 1) * 12);
+      const extra = Math.max(0, +document.getElementById("hlPrepay").value || 0);
 
-      const emi = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-      const normalInterest = (emi * n) - P;
-
-      let bal = P, months = 0, newInterest = 0;
-      while (bal > 0 && months < 600) {
-        months++;
-        const interest = bal * r;
-        newInterest += interest;
-        bal -= (emi - interest);
-        if (months % 12 === 0 && bal > 0) bal -= prepay;
+      const emi = r ? (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : p / n;
+      let balNo = p, intNo = 0;
+      for (let i = 0; i < n && balNo > 0; i++) {
+        const interest = balNo * r;
+        intNo += interest;
+        balNo -= (emi - interest);
       }
 
-      const saved = Math.max(0, normalInterest - newInterest);
-      const monthsSaved = Math.max(0, n - months);
-      const ySaved = Math.floor(monthsSaved / 12);
-      const mSaved = monthsSaved % 12;
+      let balYes = p, intYes = 0, monthsYes = 0;
+      while (balYes > 0 && monthsYes < n * 2) {
+        const interest = balYes * r;
+        intYes += interest;
+        balYes -= (emi - interest);
+        if (monthsYes % 12 === 11 && balYes > 0) balYes = Math.max(0, balYes - extra);
+        monthsYes++;
+      }
 
-      document.getElementById("loanOut").innerHTML = `
-        <div class="stat-row"><span>मासिक EMI</span><strong>${fmt(emi)}</strong></div>
-        <div class="stat-row"><span>बिना प्रीपेमेंट कुल ब्याज</span><strong>${fmt(normalInterest)}</strong></div>
-        <div class="stat-row"><span>समय की बचत</span><strong>${ySaved} साल ${mSaved} महीने</strong></div>
-        <div class="stat-row total"><span>कुल ब्याज बचत</span><span>${fmt(saved)}</span></div>
-      `;
+      renderRows("loanOut", [
+        ["मासिक EMI", fmt(emi)],
+        ["ब्याज बचत", fmt(Math.max(0, intNo - intYes)), true],
+        ["नया समय", `${(monthsYes / 12).toFixed(1)} साल`]
+      ]);
     }
 
     function calcEmi() {
-      const P = +document.getElementById("emiAmt").value || 0;
-      const r = (+document.getElementById("emiRate").value || 0) / 100 / 12;
-      const n = (+document.getElementById("emiYears").value || 1) * 12;
+      const p = +document.getElementById("emiAmt").value || 0;
+      const r = (+document.getElementById("emiRate").value || 0) / 1200;
+      const n = Math.max(1, (+document.getElementById("emiYears").value || 1) * 12);
+      const emi = r ? (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : p / n;
+      const total = emi * n;
+      const interest = Math.max(0, total - p);
 
-      const emi = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-      const totalPay = emi * n;
-      const totalInt = totalPay - P;
-      const pPct = totalPay > 0 ? (P / totalPay) * 100 : 100;
+      renderRows("emiOut", [
+        ["मासिक EMI", fmt(emi), true],
+        ["मूलधन (Principal)", fmt(p)],
+        ["कुल ब्याज (Interest)", fmt(interest)],
+        ["कुल भुगतान", fmt(total)]
+      ]);
 
-      document.getElementById("emiOut").innerHTML = `
-        <div class="stat-row total" style="margin-top:0; padding-top:0; border:none;"><span>मासिक EMI</span><span>${fmt(emi)}</span></div>
-        <div class="stat-row"><span>मूलधन (Principal)</span><strong>${fmt(P)}</strong></div>
-        <div class="stat-row"><span>कुल ब्याज (Interest)</span><strong>${fmt(totalInt)}</strong></div>
-        <div class="stat-row"><span>कुल भुगतान</span><strong>${fmt(totalPay)}</strong></div>
-        <div class="bar-wrap">
-          <div class="bar-a" style="width:${pPct}%"></div>
-          <div class="bar-b" style="width:${100 - pPct}%"></div>
-        </div>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--blue)"></i>मूलधन</span>
-          <span><i class="dot" style="background:var(--accent)"></i>ब्याज</span>
-        </div>
-      `;
+      drawDoughnut("emi", "emiChart", interest, p, ["कुल ब्याज (Interest)", "मूलधन (Principal)"], ["#f59e0b", "#3b82f6"]);
     }
-function calcLumpsumInflation() {
-  const P = +document.getElementById("lsAmt").value || 0;
-  const r = (+document.getElementById("lsRate").value || 0) / 100;
-  const n = +document.getElementById("lsYears").value || 0;
-  const inf = (+document.getElementById("lsInf").value || 0) / 100;
-  const nominal = P * Math.pow(1 + r, n);
-  const realVal = nominal / Math.pow(1 + inf, n);
-  const gap = Math.max(0, nominal - realVal);
-  document.getElementById("lsOut").innerHTML =
-    `<div class="stat-row"><span>कुल राशि (Nominal)</span><strong>${fmt(nominal)}</strong></div>` +
-    `<div class="stat-row"><span>आज की कीमत में (Real)</span><strong>${fmt(realVal)}</strong></div>` +
-    `<div class="stat-row total"><span>महंगाई का असर</span><span>${fmt(gap)}</span></div>`;
-}
-    
+
+    function calcLumpsum() {
+      const p = +document.getElementById("lsAmt").value || 0;
+      const r = (+document.getElementById("lsRate").value || 0) / 100;
+      const y = Math.max(1, +document.getElementById("lsYears").value || 1);
+      const inf = (+document.getElementById("lsInf").value || 0) / 100;
+
+      const fv = p * Math.pow(1 + r, y);
+      const gain = Math.max(0, fv - p);
+      const realValue = fv / Math.pow(1 + inf, y);
+
+      renderRows("lsOut", [
+        ["निवेश (Invested)", fmt(p)],
+        ["अनुमानित लाभ (Gain)", fmt(gain)],
+        ["कुल मूल्य", fmt(fv), true],
+        ["महंगाई के बाद आज की कीमत", fmt(realValue)]
+      ]);
+
+      drawDoughnut("ls", "lsChart", p, gain, ["निवेश (Invested)", "अनुमानित लाभ (Gain)"], ["#3b82f6", "#10b981"]);
+    }
+
+    function calcPpf() {
+      const yearly = Math.max(500, +document.getElementById("ppfAmt").value || 0);
+      const r = (+document.getElementById("ppfRate").value || 0) / 100;
+      const years = Math.max(15, +document.getElementById("ppfYears").value || 15);
+
+      let balance = 0;
+      for (let i = 0; i < years; i++) {
+        balance = (balance + yearly) * (1 + r);
+      }
+      const invested = yearly * years;
+      const interest = Math.max(0, balance - invested);
+
+      renderRows("ppfOut", [
+        ["कुल जमा (Invested)", fmt(invested)],
+        ["कुल ब्याज (Interest)", fmt(interest)],
+        ["अनुमानित मैच्योरिटी", fmt(balance), true]
+      ]);
+
+      drawDoughnut("ppf", "ppfChart", invested, interest, ["कुल जमा (Deposited)", "अनुमानित ब्याज (Interest)"], ["#3b82f6", "#10b981"]);
+    }
+
+    function shareResult(outId, title) {
+      const lines = [...document.querySelectorAll(`#${outId} .row`)].map((r) => r.innerText.replace(/\n+/g, ": "));
+      const text = `NeevMoney — ${title}\n` + lines.join("\n");
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
+
     calcSip();
     calcLoan();
     calcEmi();
-    calcLumpsumInflation();
+    calcLumpsum();
     calcPpf();
-    function calcPpf() {
-  const P = Math.min(150000, Math.max(0, +document.getElementById("ppfAmt").value || 0));
-  const r = (+document.getElementById("ppfRate").value || 0) / 100;
-  const n = Math.max(1, +document.getElementById("ppfYears").value || 15);
-  let balance = 0;
-  for (let y = 1; y <= n; y++) {
-    balance = (balance + P) * (1 + r);
-  }
-  const invested = P * n;
-  const interest = Math.max(0, balance - invested);
-  document.getElementById("ppfOut").innerHTML =
-    `<div class="stat-row"><span>कुल जमा (Invested)</span><strong>${fmt(invested)}</strong></div>` +
-    `<div class="stat-row"><span>कुल ब्याज (Interest)</span><strong>${fmt(interest)}</strong></div>` +
-    `<div class="stat-row total"><span>अनुमानित मैच्योरिटी</span><span>${fmt(balance)}</span></div>`;
-      setTimeout(renderAllRemainingCharts, 80);
-      
-    }
-    
-    
-  </script> 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-<script>
-(function () {
-  function showToast(msg) {
-    const el = document.getElementById("toast");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(window.__neevToastTimer);
-    window.__neevToastTimer = setTimeout(() => el.classList.remove("show"), 1800);
-  }
-
-  function getBoxText(shareBtn) {
-    const onclickAttr = shareBtn.getAttribute("onclick") || "";
-    const match = onclickAttr.match(/shareResultToWhatsApp\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/);
-    if (!match) return "";
-    const box = document.getElementById(match[1]);
-    const title = match[2];
-    if (!box) return title;
-    const lines = Array.from(box.querySelectorAll(".stat-row, .row, div"))
-      .map((d) => d.innerText.trim())
-      .filter((t, i, arr) => t && arr.indexOf(t) === i);
-    return `${title}\n${lines.join("\n")}`.trim();
-  }
-
-  document.querySelectorAll(".card").forEach((card) => {
-    const shareBtn = card.querySelector(".share-btn");
-    if (!shareBtn || card.querySelector(".action-row")) return;
-
-    const row = document.createElement("div");
-    row.className = "action-row";
-
-    const copyBtn = document.createElement("button");
-    copyBtn.type = "button";
-    copyBtn.className = "mini-btn";
-    copyBtn.textContent = "कॉपी करें";
-    copyBtn.addEventListener("click", async () => {
-      const text = getBoxText(shareBtn);
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast("रिजल्ट कॉपी हो गया");
-      } catch {
-        showToast("कॉपी नहीं हो सका");
-      }
-    });
-
-    const resetBtn = document.createElement("button");
-    resetBtn.type = "button";
-    resetBtn.className = "mini-btn reset-btn";
-    resetBtn.textContent = "रीसेट";
-    resetBtn.addEventListener("click", () => {
-      card.querySelectorAll("input[type='number']").forEach((inp) => {
-        const def = inp.getAttribute("value");
-        if (def !== null) inp.value = def;
-      });
-      const calcBtn = card.querySelector(".calc-btn");
-      if (calcBtn) calcBtn.click();
-      showToast("डिफ़ॉल्ट वैल्यू सेट हो गई");
-    });
-
-    shareBtn.parentNode.insertBefore(row, shareBtn);
-    row.appendChild(shareBtn);
-    row.appendChild(copyBtn);
-    row.appendChild(resetBtn);
-        card.querySelectorAll(".share-btn").forEach((btn, idx) => {
-      if (idx > 0) btn.remove();
-    });
-    function renderSipChartFromDom() {
-  const canvas = document.getElementById("sipChart");
-  const out = document.getElementById("sipOut");
-  if (!canvas || !out || typeof Chart === "undefined") return;
-
-  const nums = [...out.textContent.matchAll(/₹\s*([\d,]+)/g)].map(m =>
-    Number(m[1].replace(/,/g, ""))
-  );
-  if (nums.length < 2) return;
-
-  const invested = nums[0];
-  const gain = nums[1];
-
-  if (window.sipChartInstance) {
-    window.sipChartInstance.destroy();
-  }
-  window.sipChartInstance = new Chart(canvas, {
-    type: "doughnut",
-    data: {
-      labels: ["कुल निवेश (Invested)", "अनुमानित लाभ (Gain)"],
-      datasets: [{
-        data: [invested, gain],
-        backgroundColor: ["#3b82f6", "#10b981"],
-        borderWidth: 0
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { labels: { color: "#e2e8f0" } }
-      }
-    }
-  });
-}
-
-const sipCalcBtn = document.querySelector("#sipTab .calc-btn");
-if (sipCalcBtn) {
-  sipCalcBtn.addEventListener("click", () => setTimeout(renderSipChartFromDom, 50));
-}
-try { setTimeout(renderSipChartFromDom, 200); } catch (e) {}
-    
-  function renderLoanChartFromDom() {
-  const canvas = document.getElementById("loanChart");
-  const out = document.getElementById("loanOut");
-  if (!canvas || !out || typeof Chart === "undefined") return;
-
-  const nums = [...out.textContent.matchAll(/₹\s*([\d,]+)/g)].map(m =>
-    Number(m[1].replace(/,/g, ""))
-  );
-  if (nums.length < 3) return;
-
-  const totalInterest = nums[1];
-  const savedInterest = nums[2];
-  const remainingInterest = Math.max(totalInterest - savedInterest, 0);
-
-  if (window.loanChartInstance) {
-    window.loanChartInstance.destroy();
-  }
-  window.loanChartInstance = new Chart(canvas, {
-    type: "doughnut",
-    data: {
-      labels: ["कुल ब्याज बचत (Saved)", "बाकी अनुमानित ब्याज"],
-      datasets: [{
-        data: [savedInterest, remainingInterest],
-        backgroundColor: ["#10b981", "#3b82f6"],
-        borderWidth: 0
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { labels: { color: "#e2e8f0" } }
-      }
-    }
-  });
-}
-
-const loanCalcBtn = document.querySelector("#loanTab .calc-btn");
-if (loanCalcBtn) {
-  loanCalcBtn.addEventListener("click", () => setTimeout(renderLoanChartFromDom, 50));
-}
-try { setTimeout(renderLoanChartFromDom, 250); } catch (e) {}
-    
-function renderDoughnutFromDom(canvasId, outId, key, labels, colors) {
-  const canvas = document.getElementById(canvasId);
-  const out = document.getElementById(outId);
-  if (!canvas || !out || typeof Chart === "undefined") return;
-
-  const nums = [...out.textContent.matchAll(/(?:₹\s*)?([\d,]+(?:\.\d+)?)/g)].map(m =>
-  Number(m[1].replace(/,/g, ""))
-                                                                                 
-  );
-  if (nums.length < 2) return;
-
-  const first = nums[0];
-  const second = nums[1];
-
-    const totalVal = first + second;
-  const centerTextPlugin = {
-    id: "neevCenterText",
-    afterDraw(chart) {
-      const { ctx, chartArea } = chart;
-      if (!chartArea) return;
-      const cx = (chartArea.left + chartArea.right) / 2;
-      const cy = (chartArea.top + chartArea.bottom) / 2;
-      ctx.save();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 11px system-ui, sans-serif";
-      ctx.fillText("कुल / Total", cx, cy - 10);
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "700 13px system-ui, sans-serif";
-      ctx.fillText("₹" + Math.round(totalVal).toLocaleString("en-IN"), cx, cy + 9);
-      ctx.restore();
-    }
-  };
-  
-  window.__neevCharts = window.__neevCharts || {};
-  if (window.__neevCharts[key]) {
-    window.__neevCharts[key].destroy();
-  }
-  window.__neevCharts[key] = new Chart(canvas, {
-    type: "doughnut",
-    data: {
-      labels,
-      datasets: [{
-        data: [first, second],
-        backgroundColor: colors,
-        borderWidth: 0
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-              legend: { labels: { color: "#e2e8f0" } },
-        
-                tooltip: {
-          callbacks: {
-            label(ctx) {
-              const val = Number(ctx.raw || 0);
-              const pct = totalVal ? ((val / totalVal) * 100).toFixed(1) : "0.0";
-              return ` ${ctx.label}: ₹${Math.round(val).toLocaleString("en-IN")} (${pct}%)`;
-            }
-          }
-      }
-      
-      }
-    }
-      
-    plugins: [centerTextPlugin],
-    
-  });
-}
-
-function renderAllRemainingCharts() {
-renderDoughnutFromDom("emiChart", "emiOut", "emi", ["कुल ब्याज (Interest)", "मूलधन (Principal)"], ["#10b981", "#3b82f6"]);
-  
-  renderDoughnutFromDom("lsChart", "lsOut", "ls", ["निवेश (Invested)", "अनुमानित लाभ (Gain)"], ["#3b82f6", "#10b981"]);
-    renderDoughnutFromDom("ppfChart", "ppfOut", "ppf", ["कुल जमा (Deposited)", "अनुमानित ब्याज (Interest)"], ["#3b82f6", "#10b981"]);
-}
-  
-
-   }
-
-document.querySelectorAll("#emiTab .calc-btn, #lumpsumTab .calc-btn, #ppfTab .calc-btn").forEach((btn) => {
-  btn.addEventListener("click", () => setTimeout(renderAllRemainingCharts, 60));
-});
-setTimeout(renderAllRemainingCharts, 300);
-  
-</script>
-  
+  </script>
 </body>
 </html>
