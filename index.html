@@ -694,8 +694,9 @@ function renderDoughnutFromDom(canvasId, outId, key, labels, colors) {
   const out = document.getElementById(outId);
   if (!canvas || !out || typeof Chart === "undefined") return;
 
-  const nums = [...out.textContent.matchAll(/₹\s*([\d,]+)/g)].map(m =>
-    Number(m[1].replace(/,/g, ""))
+  const nums = [...out.textContent.matchAll(/(?:₹\s*)?([\d,]+(?:\.\d+)?)/g)].map(m =>
+  Number(m[1].replace(/,/g, ""))
+                                                                                 
   );
   if (nums.length < 2) return;
 
