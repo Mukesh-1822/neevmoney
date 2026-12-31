@@ -568,28 +568,29 @@
       });
     }
 
-        function shareGoal() {
+          function shareGoal() {
       const target = document.getElementById("goalTarget").value;
       const years = document.getElementById("goalYears").value;
       const rate = document.getElementById("goalRate").value;
-      const sip = document.querySelector("#goalStats .num").textContent;
-      const url = `${location.origin}${location.pathname}?tab=goalTab&target=${target}&years=${years}&rate=${rate}`;
-      const msg = `NeevMoney Goal SIP प्लान:\nलक्ष्य: ${fmt(target)}\nसमय: ${years} साल\nअनुमानित रिटर्न: ${rate}%\nजरूरी मासिक SIP: ${sip}\n\nअपना प्लान यहाँ देखें:\n${url}`;
+      const sipEl = document.querySelector("#goalStats .num");
+      const sip = sipEl ? sipEl.textContent : "";
+      const url = location.origin + location.pathname + "?tab=goalTab&target=" + encodeURIComponent(target) + "&years=" + encodeURIComponent(years) + "&rate=" + encodeURIComponent(rate);
+      const msg = "NeevMoney Goal SIP प्लान:\nलक्ष्य: " + fmt(target) + "\nसमय: " + years + " साल\nअनुमानित रिटर्न: " + rate + "%\nजरूरी मासिक SIP: " + sip + "\n\nअपना प्लान यहाँ देखें:\n" + url;
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
-        }
-    
+    }
+
     function shareSwp() {
       const corpus = document.getElementById("swpCorpus").value;
       const draw = document.getElementById("swpDraw").value;
       const rate = document.getElementById("swpRate").value;
       const years = document.getElementById("swpYears").value;
-      const left = document.querySelectorAll("#swpStats .num")[1].textContent;
-      const url = `${location.origin}${location.pathname}?tab=swpTab&corpus=${corpus}&draw=${draw}&rate=${rate}&years=${years}`;
-      const msg = `NeevMoney SWP प्लान:\nफंड: ${fmt(corpus)}\nमासिक निकासी: ${fmt(draw)}\nरिटर्न: ${rate}%\nअवधि: ${years} साल\nअंत में बचा फंड: ${left}\n\nअपना प्लान यहाँ देखें:\n${url}`;
+      const nums = document.querySelectorAll("#swpStats .num");
+      const left = nums.length > 1 ? nums[1].textContent : "";
+      const url = location.origin + location.pathname + "?tab=swpTab&corpus=" + encodeURIComponent(corpus) + "&draw=" + encodeURIComponent(draw) + "&rate=" + encodeURIComponent(rate) + "&years=" + encodeURIComponent(years);
+      const msg = "NeevMoney SWP प्लान:\nफंड: " + fmt(corpus) + "\nमासिक निकासी: " + fmt(draw) + "\nरिटर्न: " + rate + "%\nअवधि: " + years + " साल\nअंत में बचा फंड: " + left + "\n\nअपना प्लान यहाँ देखें:\n" + url;
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     }
-    
-    }
+
     function loadFromUrl() {
       const p = new URLSearchParams(window.location.search);
       const tab = p.get("tab");
@@ -614,6 +615,7 @@
 
     renderFunds("all");
     loadFromUrl();
+    
     
     
   </script>
