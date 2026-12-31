@@ -339,14 +339,19 @@ body.dark .chart-box {
       border-top: 1px solid var(--border);
       text-align: center;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 12px;}
       .topbar-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
 }
+.topbar-inner .badge-note {
+  white-space: nowrap;
+  font-size: 11px;
+}
+      
 #themeToggle {
   border: 1px solid var(--border);
   background: var(--surface);
@@ -357,10 +362,10 @@ body.dark .chart-box {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  flex-shrink: 0;
+  flex-shrink: 0;)
 }
       
-    }
+    
   </style>
 </head>
 <body>
