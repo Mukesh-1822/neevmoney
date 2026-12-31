@@ -398,6 +398,8 @@ body.dark .chart-box {
       <button class="tab-btn" onclick="openTab('swpTab', this)">SWP / Retirement</button>
       <button class="tab-btn" onclick="openTab('compareTab', this)">Asset Comparison</button>
             <button class="tab-btn" onclick="openTab('emiTab', this)">EMI</button>
+      <button class="tab-btn" onclick="openTab('ppfTab', this)">PPF</button>
+      
     </div>
 
     <!-- 1. Goal SIP -->
@@ -492,7 +494,31 @@ body.dark .chart-box {
         <div class="chart-box"><canvas id="emiChart"></canvas></div>
       </div>
     </section>
+        <!-- 5. PPF Calculator -->
+    <section id="ppfTab" class="panel">
+      <div class="layout">
+        <div>
+          <div class="control-group">
+            <div class="control-head"><span>सालाना निवेश (Annual PPF)</span><span class="val-pill" id="ppfAmtLbl"></span></div>
+            <input id="ppfAmt" type="range" min="500" max="150000" step="500" value="100000" oninput="calcPpf()" />
+          </div>
+          <div class="control-group">
+            <div class="control-head"><span>अवधि (15 साल + एक्सटेंशन)</span><span class="val-pill" id="ppfYearsLbl"></span></div>
+            <input id="ppfYears" type="range" min="15" max="30" step="5" value="15" oninput="calcPpf()" />
+          </div>
+          <div class="control-group">
+            <div class="control-head"><span>अनुमानित ब्याज दर (% सालाना, इलस्ट्रेटिव)</span><span class="val-pill" id="ppfRateLbl"></span></div>
+            <input id="ppfRate" type="range" min="5" max="10" step="0.1" value="7.1" oninput="calcPpf()" />
+          </div>
+          <div class="stats" id="ppfStats"></div>
+          <button class="share-btn" onclick="sharePpf()">WhatsApp पर शेयर करें</button>
+          <p class="note" style="margin-top:10px;font-size:12px;color:var(--muted);">Illustrative planning tool: वास्तविक PPF नियम व ब्याज दरें समय-समय पर बदल सकती हैं।</p>
+        </div>
+        <div class="chart-box"><canvas id="ppfChart"></canvas></div>
+      </div>
+    </section>
     
+
     <!-- Sample Fund Showcase -->
     <h2 class="section-title">कैटेगरी के अनुसार उदाहरण (Sample Illustrative Cards)</h2>
     <div class="fund-filters">
@@ -770,7 +796,66 @@ function shareEmi() {
         calcGoal();
       }
     }
+    function calcPpf() {
+      const amt = Number(document.getElementById("ppfAmt").value);
+      const years = Number(document.getElementById("ppfYears").value);
+      const rate = Number(document.getElementById("ppfRate").value) / 100;
 
+      document.getElementById("ppfAmtLbl").textContent = fmt(amt) + "/yr";
+      document.getElementById("ppfYearsLbl").textContent = years + " साल";
+      document.getElementById("ppfRateLbl").textContent = (rate * 100).toFixed(1) + "%";
+
+      let balance = 0;
+      const labels = [];
+      const data = [];
+
+      for (let y = 1; y <= years; y++) {
+        balance = (balance + amt) * (1 + rate);
+        labels.push("Yr " + y);
+        data.push(Math.round(balance));
+      }
+
+      const invested = amt * years;
+      const interest = Math.round(balance - invested);
+      const maturity = Math.round(balance);
+
+      document.getElementById("ppfStats").innerHTML = `
+        <div class="stat"><div class="k">कुल निवेश</div><div class="v">${fmt(invested)}</div></div>
+        <div class="stat"><div class="k">अनुमानित ब्याज</div><div class="v">${fmt(interest)}</div></div>
+        <div class="stat"><div class="k">अनुमानित मेच्योरिटी</div><div class="v ppfStats_num">${fmt(maturity)}</div></div>
+      `;
+
+      const ctx = document.getElementById("ppfChart");
+      if (ctx) {
+        if (charts.ppf) charts.ppf.destroy();
+        charts.ppf = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [{
+              label: "PPF Corpus (Illustrative)",
+              data,
+              borderWidth: 2,
+              tension: 0.25,
+              fill: false
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    function sharePpf() {
+      const amt = document.getElementById("ppfAmt").value;
+      const years = document.getElementById("ppfYears").value;
+      const rate = document.getElementById("ppfRate").value;
+      const url = location.origin + location.pathname + "?tab=ppfTab&amt=" + encodeURIComponent(amt) + "&years=" + encodeURIComponent(years) + "&rate=" + encodeURIComponent(rate);
+      const msg = "NeevMoney PPF Calculator (Illustrative): " + fmt(amt) + "/साल, " + years + " साल, " + rate + "% दर। लिंक: " + url;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    calcPpf();
+    
     renderFunds("all");
     loadFromUrl();
     const themeToggle = document.getElementById("themeToggle");
