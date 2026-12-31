@@ -315,6 +315,7 @@
       <button class="tab-btn active" onclick="openTab('goalTab', this)">Goal SIP</button>
       <button class="tab-btn" onclick="openTab('swpTab', this)">SWP / Retirement</button>
       <button class="tab-btn" onclick="openTab('compareTab', this)">Asset Comparison</button>
+            <button class="tab-btn" onclick="openTab('emiTab', this)">EMI</button>
     </div>
 
     <!-- 1. Goal SIP -->
@@ -385,7 +386,29 @@
         <div class="chart-box"><canvas id="cmpChart"></canvas></div>
       </div>
     </section>
-
+    <!-- 4. EMI Calculator -->
+    <section id="emiTab" class="panel">
+      <div class="layout">
+        <div>
+          <div class="control-group">
+            <div class="control-head"><span>लोन राशि (Loan Amount)</span><span class="val-pill" id="emiLoanLbl">₹20,00,000</span></div>
+            <input id="emiLoan" type="range" min="100000" max="20000000" step="50000" value="2000000" oninput="calcEmi()">
+          </div>
+          <div class="control-group">
+            <div class="control-head"><span>ब्याज दर (% सालाना)</span><span class="val-pill" id="emiRateLbl">8.5%</span></div>
+            <input id="emiRate" type="range" min="5" max="20" step="0.1" value="8.5" oninput="calcEmi()">
+          </div>
+          <div class="control-group">
+            <div class="control-head"><span>अवधि (साल)</span><span class="val-pill" id="emiYearsLbl">20 साल</span></div>
+            <input id="emiYears" type="range" min="1" max="30" step="1" value="20" oninput="calcEmi()">
+          </div>
+          <div class="stats" id="emiStats"></div>
+          <button class="share-btn" onclick="shareEmi()">WhatsApp पर शेयर करें</button>
+        </div>
+        <div class="chart-box"><canvas id="emiChart"></canvas></div>
+      </div>
+    </section>
+    
     <!-- Sample Fund Showcase -->
     <h2 class="section-title">कैटेगरी के अनुसार उदाहरण (Sample Illustrative Cards)</h2>
     <div class="fund-filters">
@@ -438,6 +461,8 @@
       if (id === "goalTab") calcGoal();
       if (id === "swpTab") calcSwp();
       if (id === "compareTab") calcCompare();
+        if (id === "emiTab") calcEmi();
+      
     }
 
     function destroyChart(key) {
@@ -567,7 +592,49 @@
         options: { responsive: true, maintainAspectRatio: false }
       });
     }
+function calcEmi() {
+  const loan = +document.getElementById("emiLoan").value;
+  const rate = +document.getElementById("emiRate").value;
+  const years = +document.getElementById("emiYears").value;
 
+  document.getElementById("emiLoanLbl").textContent = fmt(loan);
+  document.getElementById("emiRateLbl").textContent = `${rate}%`;
+  document.getElementById("emiYearsLbl").textContent = `${years} साल`;
+
+  const r = rate / 1200;
+  const n = years * 12;
+  const emi = r
+    ? (loan * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)
+    : loan / n;
+  const totalPayable = emi * n;
+  const totalInterest = Math.max(0, totalPayable - loan);
+
+  document.getElementById("emiStats").innerHTML = `
+    <div class="stat-card highlight"><div class="lbl">मासिक EMI</div><div class="num">${fmt(emi)}</div></div>
+    <div class="stat-card"><div class="lbl">कुल ब्याज</div><div class="num">${fmt(totalInterest)}</div></div>
+    <div class="stat-card"><div class="lbl">कुल भुगतान</div><div class="num">${fmt(totalPayable)}</div></div>
+  `;
+
+  destroyChart("emi");
+  charts.emi = new Chart(document.getElementById("emiChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["मूलधन (Principal)", "कुल ब्याज"],
+      datasets: [{ data: [loan, totalInterest], backgroundColor: ["#2563eb", "#f59e0b"], borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  });
+}
+
+function shareEmi() {
+  const loan = +document.getElementById("emiLoan").value;
+  const rate = +document.getElementById("emiRate").value;
+  const years = +document.getElementById("emiYears").value;
+  const url = `${location.origin}${location.pathname}?tab=emiTab&loan=${loan}&rate=${rate}&years=${years}`;
+  const text = `NeevMoney EMI Planner: लोन ${fmt(loan)}, ब्याज ${rate}%, अवधि ${years} साल। देखें: ${url}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+}
+    
           function shareGoal() {
       const target = document.getElementById("goalTarget").value;
       const years = document.getElementById("goalYears").value;
@@ -605,7 +672,14 @@
         if (p.get("amt")) document.getElementById("cmpAmt").value = p.get("amt");
         if (p.get("years")) document.getElementById("cmpYears").value = p.get("years");
         openTab("compareTab", document.querySelectorAll(".tab-btn")[2]);
-      } else {
+      
+         } else if (tab === "emiTab") {
+    if (p.get("loan")) document.getElementById("emiLoan").value = p.get("loan");
+    if (p.get("rate")) document.getElementById("emiRate").value = p.get("rate");
+    if (p.get("years")) document.getElementById("emiYears").value = p.get("years");
+    openTab("emiTab", document.querySelectorAll(".tab-btn")[3]);
+            } else {
+        
         if (p.get("target")) document.getElementById("goalTarget").value = p.get("target");
         if (p.get("years")) document.getElementById("goalYears").value = p.get("years");
         if (p.get("rate")) document.getElementById("goalRate").value = p.get("rate");
