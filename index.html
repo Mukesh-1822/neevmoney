@@ -617,9 +617,11 @@ body.dark .chart-box {
 
       const r = rate / 1200;
       const n = years * 12;
-      const sip = r ? (target * r) / ((Math.pow(1 + r, n) - 1) * (1 + r)) : target / n;
-      const invested = sip * n;
-      const gain = Math.max(0, target - invested);
+      const sip = r ? (target * r) / (Math.pow(1 + r, n) - 1) : target / n;
+const invested = sip * n;
+const maturity = r ? sip * ((Math.pow(1 + r, n) - 1) / r) : invested;
+const gain = Math.max(0, maturity - invested);
+      
 
       document.getElementById("goalStats").innerHTML = `
         <div class="stat-card highlight"><div class="lbl">जरूरी मासिक SIP</div><div class="num">${fmt(sip)}</div></div>
