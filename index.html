@@ -399,6 +399,7 @@ body.dark .chart-box {
       <button class="tab-btn" onclick="openTab('compareTab', this)">Asset Comparison</button>
             <button class="tab-btn" onclick="openTab('emiTab', this)">EMI</button>
       <button class="tab-btn" onclick="openTab('ppfTab', this)">PPF</button>
+            <button class="tab-btn" onclick="openTab('infTab', this)">Inflation</button>
       
     </div>
 
@@ -517,6 +518,29 @@ body.dark .chart-box {
         <div class="chart-box"><canvas id="ppfChart"></canvas></div>
       </div>
     </section>
+       <!-- 6. Inflation Calculator -->
+    <section id="infTab" class="panel">
+      <div class="layout">
+        <div>
+          <div class="control-group">
+            <div class="control-head"><span>मौजूदा राशि (Current Amount)</span><span class="val-pill" id="infAmtLbl"></span></div>
+            <input id="infAmt" type="range" min="10000" max="10000000" step="10000" value="1000000" oninput="calcInf()" />
+          </div>
+          <div class="control-group">
+            <div class="control-head"><span>समय (साल)</span><span class="val-pill" id="infYearsLbl"></span></div>
+            <input id="infYears" type="range" min="1" max="40" step="1" value="15" oninput="calcInf()" />
+          </div>
+          <div class="control-group">
+            <div class="control-head"><span>महंगाई दर (% सालाना, इलस्ट्रेटिव)</span><span class="val-pill" id="infRateLbl"></span></div>
+            <input id="infRate" type="range" min="2" max="15" step="0.1" value="6" oninput="calcInf()" />
+          </div>
+          <div class="stats" id="infStats"></div>
+          <button class="share-btn" onclick="shareInf()">WhatsApp पर शेयर करें</button>
+          <p class="note" style="margin-top:10px;font-size:12px;color:var(--muted);">Illustrative planning tool: भविष्य की महंगाई दर अनुमानित है।</p>
+        </div>
+        <div class="chart-box"><canvas id="infChart"></canvas></div>
+      </div>
+    </section>
     
 
     <!-- Sample Fund Showcase -->
@@ -572,6 +596,9 @@ body.dark .chart-box {
       if (id === "swpTab") calcSwp();
       if (id === "compareTab") calcCompare();
         if (id === "emiTab") calcEmi();
+            if (id === "ppfTab") calcPpf();
+      if (id === "infTab") calcInf();
+      
       
     }
 
@@ -788,6 +815,12 @@ function shareEmi() {
     if (p.get("rate")) document.getElementById("emiRate").value = p.get("rate");
     if (p.get("years")) document.getElementById("emiYears").value = p.get("years");
     openTab("emiTab", document.querySelectorAll(".tab-btn")[3]);
+            } else if (tab === "infTab") {
+      if (p.get("amt")) document.getElementById("infAmt").value = p.get("amt");
+      if (p.get("years")) document.getElementById("infYears").value = p.get("years");
+      if (p.get("rate")) document.getElementById("infRate").value = p.get("rate");
+      openTab("infTab", document.querySelectorAll(".tab-btn")[5]);
+        
             } else {
         
         if (p.get("target")) document.getElementById("goalTarget").value = p.get("target");
@@ -853,7 +886,8 @@ function shareEmi() {
       const msg = "NeevMoney PPF Calculator (Illustrative): " + fmt(amt) + "/साल, " + years + " साल, " + rate + "% दर। लिंक: " + url;
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     }
-
+    calcInf();
+    
     calcPpf();
     
     renderFunds("all");
@@ -874,7 +908,59 @@ if (themeToggle) {
     applyTheme(next);
   });
 }
-    
+      function calcInf() {
+      const amt = Number(document.getElementById("infAmt").value);
+      const years = Number(document.getElementById("infYears").value);
+      const rate = Number(document.getElementById("infRate").value) / 100;
+
+      document.getElementById("infAmtLbl").textContent = fmt(amt);
+      document.getElementById("infYearsLbl").textContent = years + " साल";
+      document.getElementById("infRateLbl").textContent = (rate * 100).toFixed(1) + "%";
+
+      const labels = [];
+      const futureCost = [];
+      const realValue = [];
+
+      for (let y = 1; y <= years; y++) {
+        labels.push("Yr " + y);
+        futureCost.push(Math.round(amt * Math.pow(1 + rate, y)));
+        realValue.push(Math.round(amt / Math.pow(1 + rate, y)));
+      }
+
+      const neededLater = futureCost[futureCost.length - 1];
+      const powerLeft = realValue[realValue.length - 1];
+
+      document.getElementById("infStats").innerHTML = `
+        <div class="stat-card highlight"><div class="lbl">बराबर भविष्य लागत</div><div class="num">${fmt(neededLater)}</div></div>
+        <div class="stat-card"><div class="lbl">आज की राशि</div><div class="num">${fmt(amt)}</div></div>
+        <div class="stat-card"><div class="lbl">असली क्रय-शक्ति</div><div class="num">${fmt(powerLeft)}</div></div>
+      `;
+
+      destroyChart("inf");
+      const ctx = document.getElementById("infChart");
+      if (ctx) {
+        charts.inf = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              { label: "Future Equivalent Cost", data: futureCost, borderWidth: 2, tension: 0.25, fill: false },
+              { label: "Today's Purchasing Power", data: realValue, borderWidth: 2, tension: 0.25, fill: false }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    function shareInf() {
+      const amt = document.getElementById("infAmt").value;
+      const years = document.getElementById("infYears").value;
+      const rate = document.getElementById("infRate").value;
+      const url = location.origin + location.pathname + "?tab=infTab&amt=" + encodeURIComponent(amt) + "&years=" + encodeURIComponent(years) + "&rate=" + encodeURIComponent(rate);
+      const msg = "NeevMoney Inflation Calculator (Illustrative): " + fmt(amt) + " पर " + years + " साल, " + rate + "% महंगाई। लिंक: " + url;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
     
     
   </script>
